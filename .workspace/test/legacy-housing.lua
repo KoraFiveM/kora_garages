@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 for _, case in ipairs({ { 0, 'missing' }, { 1, 'missing' }, { 1, 'stopped' }, { 1, 'started' } }) do
     local exists, housingState = case[1], case[2]
     local native = housingState ~= 'missing'
