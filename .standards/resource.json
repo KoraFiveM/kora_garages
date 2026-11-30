@@ -23,6 +23,7 @@
     "test": [
       "test/client.lua",
       "test/compat.lua",
+      "test/kora_core_test.lua",
       "test/legacy-housing.lua",
       "test/markers.lua",
       "test/owned.lua",
