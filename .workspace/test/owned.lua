@@ -1,4 +1,4 @@
-local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../'
+local root = debug.getinfo(1, 'S').source:sub(2):match('(.*/)') .. '../../'
 local exported, queried = {}, {}
 local rows = {
     { plate = 'ZZZ999', model = 'blista', state = 'garaged', garage_id = 'legion', fuel = 80, engine_health = 900, body_health = 950 },

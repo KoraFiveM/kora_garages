@@ -21,19 +21,19 @@
       "fxmanifest.lua"
     ],
     "test": [
-      "test/client.lua",
-      "test/compat.lua",
-      "test/kora_core_test.lua",
-      "test/legacy-housing.lua",
-      "test/markers.lua",
-      "test/owned.lua",
-      "test/property.lua"
+      ".workspace/test/client.lua",
+      ".workspace/test/compat.lua",
+      ".workspace/test/kora_core_test.lua",
+      ".workspace/test/legacy-housing.lua",
+      ".workspace/test/markers.lua",
+      ".workspace/test/owned.lua",
+      ".workspace/test/property.lua"
     ]
   },
   "exclude": [
     ".git/*",
     ".github/*",
-    ".standards/*",
+    ".workspace/standards/*",
     "node_modules/*",
     "**/node_modules/*",
     "vendor/*",
