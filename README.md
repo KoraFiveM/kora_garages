@@ -106,3 +106,13 @@ resource). A per-frame `DrawMarker` loop runs only while the player is within
 Set `noMarker = true` on a garage entry to skip it. Run `lua test/markers.lua`.
 
 Full documentation: see [docs/](docs/index.md).
+
+## Install
+
+1. Install with the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe), or copy this folder into your `resources` directory.
+2. Make sure its dependencies start first: `kora_theme`, `kora_lib`, `kora_core`, `kora_target`, `kora_sql`.
+3. Add `ensure kora_garages` to your `server.cfg`.
+
+## Configuration
+
+Settings live in `shared/config.lua`. Debug output is off by default.
