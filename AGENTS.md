@@ -19,3 +19,5 @@ the same Kora standards and self-contained local Lua checks. Preserve the domain
 constraints above and in module guides; record policy conflicts explicitly.
 
 Copyright © 2026 Kora Framework (new contribution guidance).
+
+Release notes live in `.workspace/patchnotes.md` and `.workspace/CHANGELOG.md`. The version check is `server/kora_versioncheck.lua`; optional FFT hooks are `client/fft_hooks.lua` and `server/fft_hooks_server.lua`.
