@@ -37,13 +37,13 @@ Player vehicle garages for the Kora framework: public, private, job and gang gar
 
 Settings live in `shared/config.lua`. Debug output is off by default.
 
-See [docs/api/exports.md](docs/api/exports.md) for exports.
+See [docs/api/exports.md](.workspace/docs/api/exports.md) for exports.
 
-Full documentation: [docs/](docs/index.md).
+Full documentation: [.workspace/docs/](.workspace/docs/index.md).
 
 ## Compatibility
 
-`kora_garages` `provide`s `qb-garages`: `qb-garages:server:GetPlayerVehicles` and `exports['qb-garages']:getAllGarages()` are served for scripts that expect them. See [docs/compatibility.md](docs/compatibility.md).
+`kora_garages` `provide`s `qb-garages`: `qb-garages:server:GetPlayerVehicles` and `exports['qb-garages']:getAllGarages()` are served for scripts that expect them. See [docs/compatibility.md](.workspace/docs/compatibility.md).
 
 ## Licence
 
