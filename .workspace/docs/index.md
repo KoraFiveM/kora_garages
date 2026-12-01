@@ -30,5 +30,5 @@ Current version: see `version` in `fxmanifest.lua`.
 - [Events and callbacks](./events.md) - callbacks, net events and local events
 - [Database](./database.md) - tables and columns used
 - [Compatibility](./compatibility.md) - qb-garages and legacy housing
-- [Testing](./testing.md) - offline Lua tests and QA scenarios
+- [Testing](./testing.md) - offline Lua tests
 - [Troubleshooting](./troubleshooting.md) - known caveats and problems
