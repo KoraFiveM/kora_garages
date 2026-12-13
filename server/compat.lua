@@ -2,19 +2,27 @@ local statusLabels = { out = 'Out', garaged = 'Garaged', impounded = 'Impounded 
 local lastCall = {}
 
 local function sharedVehicle(model)
-    local ok, shared = pcall(function() return exports.kora_core:getShared('vehicles', model) end)
+    local ok, shared = pcall(function()
+        return exports.kora_core:getShared('vehicles', model)
+    end)
     return ok and type(shared) == 'table' and shared or {}
 end
 
 Kora.callback.register('qb-garages:server:GetPlayerVehicles', function(src)
     local now = GetGameTimer()
-    if lastCall[src] and now - lastCall[src] < 1000 then return nil end
+    if lastCall[src] and now - lastCall[src] < 1000 then
+        return nil
+    end
     lastCall[src] = now
 
     local citizenid = exports.kora_core:getPlayerData(src, { 'citizenid' })
-    if not citizenid then return nil end
+    if not citizenid then
+        return nil
+    end
     local rows = exports.kora_core:getByOwner(citizenid)
-    if not rows or not rows[1] then return nil end
+    if not rows or not rows[1] then
+        return nil
+    end
 
     local vehicles = {}
     for _, row in ipairs(rows) do
@@ -38,7 +46,9 @@ Kora.callback.register('qb-garages:server:GetPlayerVehicles', function(src)
     return vehicles
 end)
 
-AddEventHandler('playerDropped', function() lastCall[source] = nil end)
+AddEventHandler('playerDropped', function()
+    lastCall[source] = nil
+end)
 
 exports('getAllGarages', function()
     local garages = {}
