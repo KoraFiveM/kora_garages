@@ -7,12 +7,21 @@ CreateThread(function()
     -- would fail or duplicate those garages without their access policy.
     -- 'missing' is the only state that means it isn't installed; it may still
     -- be 'stopped' here because it starts after kora_garages.
-    if GetResourceState('kora_housing') ~= 'missing' then return end
-    local exists = Kora.sql.scalar('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', { 'houselocations' })
-    if not exists or exists == 0 then return end
+    if GetResourceState('kora_housing') ~= 'missing' then
+        return
+    end
+    local exists = Kora.sql.scalar(
+        'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?',
+        { 'houselocations' }
+    )
+    if not exists or exists == 0 then
+        return
+    end
 
     local rows = Kora.sql.query('SELECT * FROM houselocations WHERE garage IS NOT NULL')
-    if not rows then return end
+    if not rows then
+        return
+    end
 
     for _, row in ipairs(rows) do
         local ok, pos = pcall(json.decode, row.garage)
@@ -41,15 +50,21 @@ local function nearGarage(src, garage)
 end
 
 local function canUseGarage(src, garage, id, action)
-    if garage.property then return PropertyGarages.authorize(src, id, action) end
+    if garage.property then
+        return PropertyGarages.authorize(src, id, action)
+    end
     if garage.job then
         local job = exports.kora_core:getJob(src)
-        if not (job and job.name == garage.job) then return false end
+        if not (job and job.name == garage.job) then
+            return false
+        end
         -- Config.garageTypes.job.requireDuty is also enforced client-side (mayUse), but
         -- that only gates the zone UI; a client calling these callbacks directly must be
         -- checked here too or an off-duty player could use the job garage regardless.
         local policy = Config.garageTypes[garage.type]
-        if policy and policy.requireDuty and not job.onduty then return false end
+        if policy and policy.requireDuty and not job.onduty then
+            return false
+        end
         return true
     end
     if garage.gang then
@@ -59,13 +74,19 @@ local function canUseGarage(src, garage, id, action)
     return true
 end
 
-local function finite(value) return type(value) == 'number' and value == value and math.abs(value) < math.huge end
+local function finite(value)
+    return type(value) == 'number' and value == value and math.abs(value) < math.huge
+end
 
 local function ownsVehicle(src, plate)
     local citizenid = exports.kora_core:getPlayerData(src, { 'citizenid' })
     local vehicle = exports.kora_core:getByPlate(plate)
-    if not vehicle then return nil, Kora.lang('Garage.vehicle_not_exist') end
-    if vehicle.citizenid ~= citizenid then return nil, Kora.lang('Garage.not_your_vehicle') end
+    if not vehicle then
+        return nil, Kora.lang('Garage.vehicle_not_exist')
+    end
+    if vehicle.citizenid ~= citizenid then
+        return nil, Kora.lang('Garage.not_your_vehicle')
+    end
     return vehicle
 end
 
@@ -73,7 +94,9 @@ end
 -- bag, read by stock ox_inventory). Older kora_core builds lack the export, so
 -- the call is guarded and silently does nothing there.
 local function tagVehicle(entity, id)
-    pcall(function() return exports.kora_core:tagVehicle(entity, id) end)
+    pcall(function()
+        return exports.kora_core:tagVehicle(entity, id)
+    end)
 end
 
 -- The stored fee, or the default, never above Config.impound.maxFee ("ceiling
@@ -81,15 +104,23 @@ end
 local function impoundFee(vehicle)
     local fee = tonumber(vehicle.impound_fee) or Config.impound.defaultFee
     local cap = tonumber(Config.impound.maxFee)
-    if cap and fee > cap then fee = cap end
+    if cap and fee > cap then
+        fee = cap
+    end
     return fee
 end
 
 Kora.callback.register('kora_garages:list', function(src, garageId)
     local garage = Config.garages[garageId]
-    if not garage then return false, Kora.lang('Garage.unknown_garage') end
-    if not nearGarage(src, garage) then return false, Kora.lang('Garage.too_far') end
-    if not canUseGarage(src, garage, garageId, 'list') then return false, Kora.lang('Garage.cannot_use') end
+    if not garage then
+        return false, Kora.lang('Garage.unknown_garage')
+    end
+    if not nearGarage(src, garage) then
+        return false, Kora.lang('Garage.too_far')
+    end
+    if not canUseGarage(src, garage, garageId, 'list') then
+        return false, Kora.lang('Garage.cannot_use')
+    end
 
     local citizenid = exports.kora_core:getPlayerData(src, { 'citizenid' })
     local vehicles = exports.kora_core:getByOwner(citizenid) or {}
@@ -97,7 +128,8 @@ Kora.callback.register('kora_garages:list', function(src, garageId)
     local list = {}
     for _, vehicle in ipairs(vehicles) do
         local showsImpounded = garage.type == 'impound'
-        local atGarage = garage.property and vehicle.garage_id == garageId or not garage.property and not PropertyGarages.reserved(vehicle)
+        local atGarage = garage.property and vehicle.garage_id == garageId
+            or not garage.property and not PropertyGarages.reserved(vehicle)
         if atGarage and (vehicle.state == 'impounded') == showsImpounded then
             list[#list + 1] = {
                 plate = vehicle.plate,
@@ -133,7 +165,9 @@ local function pickSpawn(garage)
                 break
             end
         end
-        if free then return spawn end
+        if free then
+            return spawn
+        end
     end
 end
 
@@ -142,27 +176,49 @@ local pendingOut = {}
 local function discardPending(plate)
     local pending = pendingOut[plate]
     pendingOut[plate] = nil
-    if pending and DoesEntityExist(pending.entity) then DeleteEntity(pending.entity) end
+    if pending and DoesEntityExist(pending.entity) then
+        DeleteEntity(pending.entity)
+    end
 end
 
 Kora.callback.register('kora_garages:takeOut', function(src, garageId, plate)
     local garage = Config.garages[garageId]
-    if not garage then return false, Kora.lang('Garage.unknown_garage') end
-    if not nearGarage(src, garage) then return false, Kora.lang('Garage.too_far') end
-    if not canUseGarage(src, garage, garageId, 'retrieve') then return false, Kora.lang('Garage.cannot_use') end
+    if not garage then
+        return false, Kora.lang('Garage.unknown_garage')
+    end
+    if not nearGarage(src, garage) then
+        return false, Kora.lang('Garage.too_far')
+    end
+    if not canUseGarage(src, garage, garageId, 'retrieve') then
+        return false, Kora.lang('Garage.cannot_use')
+    end
 
     local vehicle, err = ownsVehicle(src, plate)
-    if not vehicle then return false, err end
+    if not vehicle then
+        return false, err
+    end
 
-    if vehicle.state == 'out' then return false, Kora.lang('Garage.vehicle_already_out') end
-    if vehicle.state == 'impounded' and garage.type ~= 'impound' then return false, Kora.lang('Garage.vehicle_impounded') end
+    if vehicle.state == 'out' then
+        return false, Kora.lang('Garage.vehicle_already_out')
+    end
+    if vehicle.state == 'impounded' and garage.type ~= 'impound' then
+        return false, Kora.lang('Garage.vehicle_impounded')
+    end
 
     local spawn = pickSpawn(garage)
-    if not spawn then return false, Kora.lang('Garage.no_free_spawn') end
-    if garage.property then return PropertyGarages.takeOut(src, garageId, vehicle, spawn) end
-    if PropertyGarages.reserved(vehicle) then return false, Kora.lang('Garage.property_recovery') end
+    if not spawn then
+        return false, Kora.lang('Garage.no_free_spawn')
+    end
+    if garage.property then
+        return PropertyGarages.takeOut(src, garageId, vehicle, spawn)
+    end
+    if PropertyGarages.reserved(vehicle) then
+        return false, Kora.lang('Garage.property_recovery')
+    end
 
-    if pendingOut[plate] then return false, Kora.lang('Garage.already_being_brought_out') end
+    if pendingOut[plate] then
+        return false, Kora.lang('Garage.already_being_brought_out')
+    end
 
     -- Claim the plate before the yielding spawn wait below: CreateVehicleServerSetter
     -- plus the Wait(10) loop lets a second takeOut call for the same plate run on this
@@ -174,10 +230,16 @@ Kora.callback.register('kora_garages:takeOut', function(src, garageId, plate)
     local model = tonumber(vehicle.model) or joaat(tostring(vehicle.model):lower())
     local entity = CreateVehicleServerSetter(model, vehicleType(vehicle.model), spawn.x, spawn.y, spawn.z, spawn.w)
 
-    Kora.loops.controlled(function() return DoesEntityExist(entity) end, false, 3000, 10)
+    Kora.loops.controlled(function()
+        return DoesEntityExist(entity)
+    end, false, 3000, 10)
     if not DoesEntityExist(entity) or pending.cancelled then
-        if pendingOut[plate] == pending then pendingOut[plate] = nil end
-        if DoesEntityExist(entity) then DeleteEntity(entity) end
+        if pendingOut[plate] == pending then
+            pendingOut[plate] = nil
+        end
+        if DoesEntityExist(entity) then
+            DeleteEntity(entity)
+        end
         return false, Kora.lang('Garage.could_not_spawn')
     end
 
@@ -189,7 +251,9 @@ Kora.callback.register('kora_garages:takeOut', function(src, garageId, plate)
     pending.entity = entity
     pending.vehicle = vehicle
     SetTimeout(Config.spawn.timeout + 5000, function()
-        if pendingOut[plate] == pending then discardPending(plate) end
+        if pendingOut[plate] == pending then
+            discardPending(plate)
+        end
     end)
 
     return { netId = NetworkGetNetworkIdFromEntity(entity), mods = vehicle.mods, timeout = Config.spawn.timeout }
@@ -197,7 +261,9 @@ end)
 
 Kora.callback.register('kora_garages:confirmOut', function(src, plate, netId)
     local pending = pendingOut[plate]
-    if not pending or pending.src ~= src or not pending.entity then return false, Kora.lang('Garage.no_longer_being_brought_out') end
+    if not pending or pending.src ~= src or not pending.entity then
+        return false, Kora.lang('Garage.no_longer_being_brought_out')
+    end
     local entity, vehicle = pending.entity, pending.vehicle
     if not DoesEntityExist(entity) or NetworkGetNetworkIdFromEntity(entity) ~= netId then
         discardPending(plate)
@@ -230,7 +296,11 @@ end)
 Kora.callback.register('kora_garages:cancelOut', function(src, plate)
     local pending = pendingOut[plate]
     if pending and pending.src == src then
-        if pending.entity then discardPending(plate) else pending.cancelled = true end
+        if pending.entity then
+            discardPending(plate)
+        else
+            pending.cancelled = true
+        end
     end
     return true
 end)
@@ -246,41 +316,72 @@ end
 
 Kora.callback.register('kora_garages:store', function(src, garageId, plate, netId, fuel, mods)
     local garage = Config.garages[garageId]
-    if not garage then return false, Kora.lang('Garage.unknown_garage') end
-    if not nearGarage(src, garage) then return false, Kora.lang('Garage.too_far') end
+    if not garage then
+        return false, Kora.lang('Garage.unknown_garage')
+    end
+    if not nearGarage(src, garage) then
+        return false, Kora.lang('Garage.too_far')
+    end
     -- list/takeOut both gate on canUseGarage; store was missing it, letting anyone
     -- store their own vehicle into a job/gang-restricted garage without membership.
-    if not canUseGarage(src, garage, garageId, 'store') then return false, Kora.lang('Garage.cannot_use') end
+    if not canUseGarage(src, garage, garageId, 'store') then
+        return false, Kora.lang('Garage.cannot_use')
+    end
 
     local vehicle, err = ownsVehicle(src, plate)
-    if not vehicle then return false, err end
+    if not vehicle then
+        return false, err
+    end
 
-    if garage.property then return PropertyGarages.store(src, garageId, vehicle, netId, fuel, mods) end
-    if PropertyGarages.reserved(vehicle) and vehicle.state == 'out' and garage.type == 'public' and canUseGarage(src, garage, garageId, 'store') then
+    if garage.property then
+        return PropertyGarages.store(src, garageId, vehicle, netId, fuel, mods)
+    end
+    if
+        PropertyGarages.reserved(vehicle)
+        and vehicle.state == 'out'
+        and garage.type == 'public'
+        and canUseGarage(src, garage, garageId, 'store')
+    then
         return PropertyGarages.store(src, garageId, vehicle, netId, fuel, mods, true)
     end
-    if PropertyGarages.reserved(vehicle) then return false, Kora.lang('Garage.property_recovery') end
+    if PropertyGarages.reserved(vehicle) then
+        return false, Kora.lang('Garage.property_recovery')
+    end
 
     local entity = NetworkGetEntityFromNetworkId(tonumber(netId))
     if not entity or entity == 0 or not DoesEntityExist(entity) then
         entity = getVehicleByPlate(plate)
-        if not entity then return false, Kora.lang('Garage.vehicle_not_here') end
+        if not entity then
+            return false, Kora.lang('Garage.vehicle_not_here')
+        end
     end
 
     -- A spoofed netId/plate must not let a client store (and delete) someone else's
     -- entity: verify it's actually a vehicle, actually carries this plate, in the
     -- player's own bucket, near enough, and unoccupied before touching it.
-    if GetEntityType(entity) ~= 2 then return false, Kora.lang('Garage.vehicle_not_here') end
+    if GetEntityType(entity) ~= 2 then
+        return false, Kora.lang('Garage.vehicle_not_here')
+    end
     if GetVehicleNumberPlateText(entity):gsub('%s+', ''):upper() ~= plate:gsub('%s+', ''):upper() then
         return false, Kora.lang('Garage.plate_mismatch')
     end
-    if GetEntityRoutingBucket(entity) ~= GetPlayerRoutingBucket(src) then return false, Kora.lang('Garage.different_bucket') end
-    if not Kora.distance.player(src, GetEntityCoords(entity), Config.interaction.storeDistance) then return false, Kora.lang('Garage.vehicle_too_far') end
-    for _, player in ipairs(GetPlayers()) do
-        if tonumber(player) ~= src and GetVehiclePedIsIn(GetPlayerPed(player), false) == entity then return false, Kora.lang('Garage.vehicle_occupied') end
+    if GetEntityRoutingBucket(entity) ~= GetPlayerRoutingBucket(src) then
+        return false, Kora.lang('Garage.different_bucket')
     end
-    if not finite(fuel) or fuel < 0 or fuel > 100 then return false, Kora.lang('Garage.invalid_fuel') end
-    if mods ~= nil and (type(mods) ~= 'table' or #json.encode(mods) > 131072) then return false, Kora.lang('Garage.invalid_modifications') end
+    if not Kora.distance.player(src, GetEntityCoords(entity), Config.interaction.storeDistance) then
+        return false, Kora.lang('Garage.vehicle_too_far')
+    end
+    for _, player in ipairs(GetPlayers()) do
+        if tonumber(player) ~= src and GetVehiclePedIsIn(GetPlayerPed(player), false) == entity then
+            return false, Kora.lang('Garage.vehicle_occupied')
+        end
+    end
+    if not finite(fuel) or fuel < 0 or fuel > 100 then
+        return false, Kora.lang('Garage.invalid_fuel')
+    end
+    if mods ~= nil and (type(mods) ~= 'table' or #json.encode(mods) > 131072) then
+        return false, Kora.lang('Garage.invalid_modifications')
+    end
 
     local snapshot = {
         engineHealth = math.floor(GetVehicleEngineHealth(entity)),
@@ -290,9 +391,15 @@ Kora.callback.register('kora_garages:store', function(src, garageId, plate, netI
     }
 
     if Config.RecordGarageId and garage.type ~= 'impound' then
-        Kora.sql.query('UPDATE player_vehicles SET state = ?, garage_id = ?, mods = ?, engine_health = ?, body_health = ?, fuel = ? WHERE plate = ?', {'garaged', garageId, snapshot.mods, snapshot.engineHealth, snapshot.bodyHealth, snapshot.fuel, plate})
+        Kora.sql.query(
+            'UPDATE player_vehicles SET state = ?, garage_id = ?, mods = ?, engine_health = ?, body_health = ?, fuel = ? WHERE plate = ?',
+            { 'garaged', garageId, snapshot.mods, snapshot.engineHealth, snapshot.bodyHealth, snapshot.fuel, plate }
+        )
     else
-        Kora.sql.query('UPDATE player_vehicles SET state = ?, mods = ?, engine_health = ?, body_health = ?, fuel = ? WHERE plate = ?', {'garaged', snapshot.mods, snapshot.engineHealth, snapshot.bodyHealth, snapshot.fuel, plate})
+        Kora.sql.query(
+            'UPDATE player_vehicles SET state = ?, mods = ?, engine_health = ?, body_health = ?, fuel = ? WHERE plate = ?',
+            { 'garaged', snapshot.mods, snapshot.engineHealth, snapshot.bodyHealth, snapshot.fuel, plate }
+        )
     end
     DeleteEntity(entity)
     allVehs[plate] = nil
@@ -307,17 +414,23 @@ local function removeVehicles(minutes)
             end
 
             allVehs[plate] = nil
-            Kora.sql.query('UPDATE player_vehicles SET state = ? WHERE plate = ?', { 'garaged', plate})
+            Kora.sql.query('UPDATE player_vehicles SET state = ? WHERE plate = ?', { 'garaged', plate })
         end
     end
 
     if minutes <= 0 then
         removeAll()
-        Kora.bridge.sendNotify(-1, { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed'), type = 'info'})
+        Kora.bridge.sendNotify(
+            -1,
+            { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed'), type = 'info' }
+        )
         return
     end
 
-    Kora.bridge.sendNotify(-1, { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed_in', minutes), type = 'info'})
+    Kora.bridge.sendNotify(
+        -1,
+        { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed_in', minutes), type = 'info' }
+    )
 
     CreateThread(function()
         for time = minutes, 1, -1 do
@@ -327,22 +440,29 @@ local function removeVehicles(minutes)
                 Kora.bridge.sendNotify(-1, {
                     title = Kora.lang('Garage.admin'),
                     message = Kora.lang('Garage.vehicles_removed_in', time - 1),
-                    type = 'info'
+                    type = 'info',
                 })
             end
         end
         removeAll()
-        Kora.bridge.sendNotify(-1, { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed'), type = 'info'})
+        Kora.bridge.sendNotify(
+            -1,
+            { title = Kora.lang('Garage.admin'), message = Kora.lang('Garage.vehicles_removed'), type = 'info' }
+        )
     end)
 end
 
 RegisterCommand('garage:storeAll', function(source, args)
-    if not IsPlayerAceAllowed(source, 'command') then return end
+    if not IsPlayerAceAllowed(source, 'command') then
+        return
+    end
     removeVehicles(tonumber(args[1]) or 1)
 end, false)
 
 -- Vehicles left out by a restart go back to the garage; on a blank database player_vehicles appears after kora_core's schema setup.
 CreateThread(function()
-    if not Kora.sql.awaitTables({ 'player_vehicles' }, 60000) then return end
-    Kora.sql.query('UPDATE player_vehicles SET state = ? WHERE state = ?', {'garaged', 'out'})
+    if not Kora.sql.awaitTables({ 'player_vehicles' }, 60000) then
+        return
+    end
+    Kora.sql.query('UPDATE player_vehicles SET state = ? WHERE state = ?', { 'garaged', 'out' })
 end)
