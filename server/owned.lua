@@ -5,7 +5,9 @@ local HOUSE_GARAGE_LABEL = 'House'
 local STATES = { out = true, garaged = true, impounded = true }
 
 local function sharedVehicle(model)
-    local ok, shared = pcall(function() return exports.kora_core:getShared('vehicles', model) end)
+    local ok, shared = pcall(function()
+        return exports.kora_core:getShared('vehicles', model)
+    end)
     return ok and type(shared) == 'table' and shared or {}
 end
 
@@ -14,8 +16,12 @@ end
 ---@return string
 local function vehicleLabel(model)
     local data = sharedVehicle(model)
-    if type(data.name) ~= 'string' or data.name == '' then return model end
-    if type(data.brand) == 'string' and data.brand ~= '' then return data.brand .. ' ' .. data.name end
+    if type(data.name) ~= 'string' or data.name == '' then
+        return model
+    end
+    if type(data.brand) == 'string' and data.brand ~= '' then
+        return data.brand .. ' ' .. data.name
+    end
     return data.name
 end
 
@@ -25,7 +31,9 @@ end
 ---@return string label
 local function garageOf(row)
     local id = row.garage_id
-    if type(id) ~= 'string' or id == '' then return '', NO_GARAGE_LABEL end
+    if type(id) ~= 'string' or id == '' then
+        return '', NO_GARAGE_LABEL
+    end
     local garage = Config.garages[id]
     return id, garage and garage.label or HOUSE_GARAGE_LABEL
 end
@@ -60,13 +68,19 @@ exports('getOwnedVehicles', function(citizenid)
         return false, 'Invalid citizen id.'
     end
     local rows = exports.kora_core:getByOwner(citizenid)
-    if type(rows) ~= 'table' then return {} end
+    if type(rows) ~= 'table' then
+        return {}
+    end
 
     local owned = {}
     for _, row in ipairs(rows) do
-        if type(row) == 'table' then owned[#owned + 1] = row end
+        if type(row) == 'table' then
+            owned[#owned + 1] = row
+        end
     end
-    table.sort(owned, function(a, b) return tostring(a.plate) < tostring(b.plate) end)
+    table.sort(owned, function(a, b)
+        return tostring(a.plate) < tostring(b.plate)
+    end)
 
     local vehicles = {}
     for index = 1, math.min(#owned, MAX_ROWS) do

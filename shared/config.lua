@@ -3,10 +3,10 @@ Config = {}
 Config.debug = false -- draws kora_target zone outlines and enables /garagedebug
 
 Config.interaction = {
-    mode = 'target',       -- 'target' or 'interact'
+    mode = 'target', -- 'target' or 'interact'
     zoneSize = vector3(6.0, 6.0, 3.0),
-    distance = 4.0,        -- how close you must be to open a garage
-    storeDistance = 12.0,  -- how close your vehicle must be to get stored
+    distance = 4.0, -- how close you must be to open a garage
+    storeDistance = 12.0, -- how close your vehicle must be to get stored
     requireSameBucket = true,
 }
 
@@ -15,14 +15,14 @@ Config.interaction = {
 -- while the player is inside drawDistance of at least one usable garage point.
 Config.markers = {
     enabled = true,
-    type = 36,                              -- DrawMarker type id
+    type = 36, -- DrawMarker type id
     size = vector3(1.0, 1.0, 1.0),
     color = { r = 60, g = 180, b = 255, a = 150 },
-    drawDistance = 15.0,                    -- metres from a garage point before its marker is drawn
-    zOffset = 0.0,                          -- added to the garage point's Z
+    drawDistance = 15.0, -- metres from a garage point before its marker is drawn
+    zOffset = 0.0, -- added to the garage point's Z
     bobUpAndDown = false,
     rotate = false,
-    houseGarages = false,                   -- also mark house/property garages
+    houseGarages = false, -- also mark house/property garages
 }
 
 Config.garageTypes = {
@@ -81,8 +81,7 @@ Config.garages = {
             vector4(213.17, -783.58, 29.87, 248.2),
             vector4(213.8, -781.26, 29.87, 250.28),
             vector4(215.06, -778.5, 29.85, 249.45),
-            vector4(216.01, -776.44, 29.83, 253.74)
-
+            vector4(216.01, -776.44, 29.83, 253.74),
         },
         bucket = 0,
     },
@@ -101,7 +100,7 @@ Config.garages = {
             vector4(279.52, -329.78, 43.92, 70.64),
             vector4(278.14, -333.03, 43.92, 70.64),
             vector4(277.05, -336.17, 43.92, 70.64),
-            vector4(275.56, -339.7, 43.92,  70.64),
+            vector4(275.56, -339.7, 43.92, 70.64),
         },
         bucket = 0,
     },
@@ -153,8 +152,8 @@ Config.houseGarages = {
     -- Stock qb-houses garages are only read when kora_housing is not installed;
     -- kora_housing registers its own garages. (This query string is informational.)
     query = 'SELECT * FROM houselocations WHERE garage IS NOT NULL',
-    bucket = 0,      -- routing bucket house garages sit in
-    blip = false,    -- one blip per house garage would flood the map
+    bucket = 0, -- routing bucket house garages sit in
+    blip = false, -- one blip per house garage would flood the map
 }
 
 Config.impound = {
@@ -165,10 +164,10 @@ Config.impound = {
 }
 
 Config.spawn = {
-    clearance = 3.0,          -- metres a spawn point must be clear to be used
-    warpIntoVehicle = false,  -- put the player straight into the driver's seat
-    applyMods = true,         -- reapply the stored cosmetic mods on take-out
-    timeout = 10000,          -- ms the client may take to see the spawned vehicle before the take-out is cancelled (state stays garaged)
+    clearance = 3.0, -- metres a spawn point must be clear to be used
+    warpIntoVehicle = false, -- put the player straight into the driver's seat
+    applyMods = true, -- reapply the stored cosmetic mods on take-out
+    timeout = 10000, -- ms the client may take to see the spawned vehicle before the take-out is cancelled (state stays garaged)
 }
 
 -- false: parking never changes the stored look; Config.mods.cosmetic (plus every mod* slot and
@@ -190,27 +189,81 @@ Config.RecordGarageId = true
 
 Config.mods = {
     cosmetic = {
-        'plateIndex', 'color1', 'color2', 'pearlescentColor', 'dashboardColor',
-        'wheelColor', 'wheels', 'wheelSize', 'wheelWidth', 'windowTint',
-        'neonEnabled', 'neonColor', 'interiorColor', 'extras', 'tyreSmokeColor',
-        'xenonColor', 'modXenon', 'modFrontWheels', 'modBackWheels',
-        'modCustomTiresF', 'modCustomTiresR', 'modLivery', 'liveryRoof',
-        'modSpoilers', 'modFrontBumper', 'modRearBumper', 'modSideSkirt',
-        'modExhaust', 'modFrame', 'modGrille', 'modHood', 'modFender',
-        'modRightFender', 'modRoof', 'modHorns', 'modPlateHolder',
-        'modVanityPlate', 'modTrimA', 'modOrnaments', 'modDashboard', 'modDial',
-        'modDoorSpeaker', 'modSeats', 'modSteeringWheel', 'modShifterLeavers',
-        'modAPlate', 'modSpeakers', 'modTrunk', 'modHydrolic', 'modEngineBlock',
-        'modAirFilter', 'modStruts', 'modArchCover', 'modAerials', 'modTrimB',
-        'modTank', 'modWindows', 'wheelType', 'livery', 'oldLivery', 'paintType1',
-        'paintType2', 'color1Custom', 'color2Custom', 'customPrimaryColor',
-        'customSecondaryColor', 'headlightColor', 'neonColors', 'xenonColour',
+        'plateIndex',
+        'color1',
+        'color2',
+        'pearlescentColor',
+        'dashboardColor',
+        'wheelColor',
+        'wheels',
+        'wheelSize',
+        'wheelWidth',
+        'windowTint',
+        'neonEnabled',
+        'neonColor',
+        'interiorColor',
+        'extras',
+        'tyreSmokeColor',
+        'xenonColor',
+        'modXenon',
+        'modFrontWheels',
+        'modBackWheels',
+        'modCustomTiresF',
+        'modCustomTiresR',
+        'modLivery',
+        'liveryRoof',
+        'modSpoilers',
+        'modFrontBumper',
+        'modRearBumper',
+        'modSideSkirt',
+        'modExhaust',
+        'modFrame',
+        'modGrille',
+        'modHood',
+        'modFender',
+        'modRightFender',
+        'modRoof',
+        'modHorns',
+        'modPlateHolder',
+        'modVanityPlate',
+        'modTrimA',
+        'modOrnaments',
+        'modDashboard',
+        'modDial',
+        'modDoorSpeaker',
+        'modSeats',
+        'modSteeringWheel',
+        'modShifterLeavers',
+        'modAPlate',
+        'modSpeakers',
+        'modTrunk',
+        'modHydrolic',
+        'modEngineBlock',
+        'modAirFilter',
+        'modStruts',
+        'modArchCover',
+        'modAerials',
+        'modTrimB',
+        'modTank',
+        'modWindows',
+        'wheelType',
+        'livery',
+        'oldLivery',
+        'paintType1',
+        'paintType2',
+        'color1Custom',
+        'color2Custom',
+        'customPrimaryColor',
+        'customSecondaryColor',
+        'headlightColor',
+        'neonColors',
+        'xenonColour',
     },
     entryCap = 80, -- more keys than this and the whole blob is dropped
 }
 
 Config.listing = {
-    max = 50,             -- vehicles shown per garage panel
+    max = 50, -- vehicles shown per garage panel
     healthScale = 1000.0, -- kora_core stores engine/body health on a 0-1000 scale
 }
 
@@ -218,4 +271,6 @@ Config.ui = {
     accent = false, -- '#RRGGBB' to override kora_theme's colour, or false to follow it
 }
 
-if Kora and Kora.config and Kora.config.adopt then Config = Kora.config.adopt(Config) end
+if Kora and Kora.config and Kora.config.adopt then
+    Config = Kora.config.adopt(Config)
+end
